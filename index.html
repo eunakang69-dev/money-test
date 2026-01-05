@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>머니 타입 테스트 | Money Type Assessment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#FDF9F0',
+              100: '#F9EED6',
+              200: '#F0D9A8',
+              300: '#E5C179',
+              400: '#D4A84A',
+              500: '#C9952C',
+              600: '#B8841F',
+              700: '#9A6B1B',
+              800: '#7D5518',
+              900: '#654516',
+            },
+            obsidian: {
+              50: '#F5F5F5',
+              100: '#E5E5E5',
+              200: '#CCCCCC',
+              300: '#999999',
+              400: '#666666',
+              500: '#444444',
+              600: '#2D2D2D',
+              700: '#1F1F1F',
+              800: '#141414',
+              900: '#0A0A0A',
+            }
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['Noto Sans KR', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { 
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(180deg, #0A0A0A 0%, #141414 50%, #1F1F1F 100%);
+      min-height: 100vh;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #C9952C 0%, #E5C179 50%, #C9952C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gold-text-glow { text-shadow: 0 0 30px rgba(201, 149, 44, 0.3); }
+    .luxury-card {
+      background: linear-gradient(145deg, rgba(20,20,20,0.95) 0%, rgba(10,10,10,0.98) 100%);
+      border: 1px solid rgba(201, 149, 44, 0.2);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(201, 149, 44, 0.1);
+    }
+    .checkbox-luxury {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border: 2px solid rgba(201, 149, 44, 0.4);
+      border-radius: 6px;
+      background: rgba(10,10,10,0.8);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .checkbox-luxury:checked {
+      background: linear-gradient(135deg, #C9952C, #E5C179);
+      border-color: #E5C179;
+      box-shadow: 0 0 15px rgba(201, 149, 44, 0.4);
+    }
+    .checkbox-luxury:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #0A0A0A;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .checkbox-luxury:active { transform: scale(0.95); }
+    .trait-item { transition: all 0.2s ease; }
+    .trait-item:active { background: rgba(201, 149, 44, 0.1); }
+    .trait-item.checked {
+      background: rgba(201, 149, 44, 0.05);
+      border-color: rgba(201, 149, 44, 0.3);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #9A6B1B 0%, #C9952C 50%, #E5C179 100%);
+      color: #0A0A0A;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(201, 149, 44, 0.3);
+    }
+    .btn-gold:hover {
+      box-shadow: 0 6px 30px rgba(201, 149, 44, 0.5);
+      transform: translateY(-2px);
+    }
+    .btn-gold:active { transform: translateY(0); }
+    .progress-bar {
+      background: linear-gradient(90deg, #9A6B1B, #C9952C, #E5C179);
+      transition: width 0.5s ease;
+    }
+    .type-card {
+      background: linear-gradient(145deg, rgba(30,30,30,0.9) 0%, rgba(15,15,15,0.95) 100%);
+      border: 1px solid rgba(201, 149, 44, 0.15);
+    }
+    .type-card.primary {
+      border-color: rgba(201, 149, 44, 0.5);
+      box-shadow: 0 0 30px rgba(201, 149, 44, 0.15);
+    }
+    .animate-fade-in { animation: fadeIn 0.6s ease forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+    .stagger-6 { animation-delay: 0.6s; }
+    .stagger-7 { animation-delay: 0.7s; }
+    .stagger-8 { animation-delay: 0.8s; }
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(201, 149, 44, 0.15), rgba(201, 149, 44, 0.05));
+      border: 1px solid rgba(201, 149, 44, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #141414; }
+    ::-webkit-scrollbar-thumb { background: rgba(201, 149, 44, 0.3); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(201, 149, 44, 0.5); }
+    .counter-badge {
+      background: linear-gradient(135deg, #C9952C, #E5C179);
+      color: #0A0A0A;
+      min-width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .type-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .type-preview-item {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body class="text-white">
+  <!-- 인트로 화면 -->
+  <div id="introScreen" class="min-h-screen flex flex-col items-center justify-center px-5 py-10">
+    <div class="text-center max-w-md w-full">
+      <!-- 타이틀 -->
+      <div class="mb-8 animate-fade-in">
+        <div class="text-3xl mb-3 opacity-80">💰</div>
+        <h1 class="font-display text-3xl md:text-4xl font-bold gold-gradient gold-text-glow tracking-normal mb-2">
+          MONEY TYPE
+        </h1>
+        <p class="text-gold-400/70 text-sm font-medium tracking-widest">TEST</p>
+      </div>
+      
+      <!-- 메인 설명 카드 -->
+      <div class="luxury-card rounded-2xl p-6 mb-6 text-left animate-fade-in stagger-1">
+        <h2 class="text-gold-400 font-semibold text-lg mb-3 flex items-center gap-2">
+          <span>📖</span> 이 테스트는?
+        </h2>
+        <p class="text-obsidian-200 leading-relaxed text-sm mb-4">
+          데보라 프라이스의 베스트셀러 <span class="text-gold-400 font-semibold">『머니테라피』</span>를 기반으로 한 
+          <span class="text-white font-medium">8가지 머니 타입</span> 진단 테스트입니다.
+        </p>
+        <p class="text-obsidian-300 leading-relaxed text-sm">
+          우리는 각자 돈에 대한 고유한 <span class="text-gold-300">생각, 감정, 행동 패턴</span>을 가지고 있습니다. 
+          이 테스트를 통해 당신이 돈과 어떤 관계를 맺고 있는지 발견해보세요.
+        </p>
+      </div>
+      
+      <!-- 8가지 타입 미리보기 -->
+      <div class="luxury-card rounded-2xl p-5 mb-6 animate-fade-in stagger-2">
+        <h3 class="text-obsidian-400 text-xs font-medium tracking-wider mb-4">8가지 머니 타입</h3>
+        <div class="type-preview mb-4">
+          <div class="type-preview-item" title="순진형">🌱</div>
+          <div class="type-preview-item" title="피해자형">🥀</div>
+          <div class="type-preview-item" title="전사형">⚔️</div>
+          <div class="type-preview-item" title="희생자형">🕊️</div>
+          <div class="type-preview-item" title="무모형">🎲</div>
+          <div class="type-preview-item" title="예술가형">🎨</div>
+          <div class="type-preview-item" title="군주형">👑</div>
+          <div class="type-preview-item" title="머니 머지션형">✨</div>
+        </div>
+        <div class="text-obsidian-500 text-xs leading-relaxed">
+          순진형 · 피해자형 · 전사형 · 희생자형<br>
+          무모형 · 예술가형 · 군주형 · 머니 머지션형
+        </div>
+      </div>
+      
+      <!-- 진행 방법 -->
+      <div class="luxury-card rounded-2xl p-5 mb-6 text-left animate-fade-in stagger-3">
+        <h3 class="text-gold-400 font-semibold mb-4 flex items-center gap-2">
+          <span>✍️</span> 진행 방법
+        </h3>
+        <div class="space-y-4">
+          <div class="flex gap-3">
+            <div class="icon-circle">
+              <span class="text-gold-400 text-sm font-bold">1</span>
+            </div>
+            <div class="flex-1">
+              <p class="text-white text-sm font-medium mb-1">특성 목록 확인</p>
+              <p class="text-obsidian-400 text-xs">68개의 특성 중 나에게 해당되는 것을 모두 선택하세요.</p>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="icon-circle">
+              <span class="text-gold-400 text-sm font-bold">2</span>
+            </div>
+            <div class="flex-1">
+              <p class="text-white text-sm font-medium mb-1">돈 관점에서 생각하기</p>
+              <p class="text-obsidian-400 text-xs">일반적인 성격이 아닌, <span class="text-gold-400">돈과 관련된</span> 생각과 행동을 기준으로 판단하세요.</p>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="icon-circle">
+              <span class="text-gold-400 text-sm font-bold">3</span>
+            </div>
+            <div class="flex-1">
+              <p class="text-white text-sm font-medium mb-1">결과 확인</p>
+              <p class="text-obsidian-400 text-xs">주된 타입(5회↑)과 소극적 타입(4회↓)으로 분석 결과를 확인합니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 주의사항 -->
+      <div class="bg-gold-500/5 border border-gold-500/20 rounded-xl p-4 mb-6 text-left animate-fade-in stagger-4">
+        <div class="flex gap-3">
+          <span class="text-gold-400 text-lg">💡</span>
+          <div>
+            <p class="text-gold-300 text-sm font-medium mb-1">Tip</p>
+            <p class="text-obsidian-300 text-xs leading-relaxed">
+              예를 들어, 평소에는 낙천적이더라도 <span class="text-white">돈에 대해서는</span> 불안하거나 자신감이 없을 수 있어요. 
+              돈과의 관계를 떠올리며 솔직하게 답해주세요.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 시작 버튼 -->
+      <button onclick="startTest()" class="btn-gold w-full py-4 rounded-xl text-lg font-bold tracking-wide animate-fade-in stagger-5">
+        테스트 시작하기
+      </button>
+      <p class="mt-4 text-obsidian-500 text-xs animate-fade-in stagger-5">
+        ⏱️ 예상 소요시간: 3~5분 · 총 68문항
+      </p>
+    </div>
+  </div>
+
+  <!-- 테스트 화면 -->
+  <div id="testScreen" class="hidden min-h-screen pb-32">
+    <div class="sticky top-0 z-50 bg-obsidian-900/95 backdrop-blur-lg border-b border-obsidian-700">
+      <div class="max-w-2xl mx-auto px-4 py-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-gold-400 text-sm font-medium">💰 머니 타입 특성 목록</span>
+          <div class="flex items-center gap-2">
+            <span class="text-obsidian-400 text-xs">선택:</span>
+            <span id="selectedCount" class="counter-badge">0</span>
+          </div>
+        </div>
+        <div class="h-1.5 bg-obsidian-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="progress-bar h-full rounded-full" style="width: 0%"></div>
+        </div>
+        <p class="text-obsidian-500 text-xs mt-2 text-center">
+          돈과 관련하여 나에게 해당되는 특성을 모두 선택하세요
+        </p>
+      </div>
+    </div>
+    <div class="max-w-2xl mx-auto px-4 py-6">
+      <div id="traitsList" class="space-y-2"></div>
+    </div>
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-obsidian-900 via-obsidian-900/95 to-transparent">
+      <div class="max-w-2xl mx-auto">
+        <button onclick="showResults()" id="resultBtn" class="btn-gold w-full py-4 rounded-xl text-lg font-bold tracking-wide disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+          결과 보기
+        </button>
+        <p id="resultHint" class="text-obsidian-500 text-xs text-center mt-2">
+          1개 이상 선택하면 결과를 볼 수 있습니다
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="resultScreen" class="hidden min-h-screen px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+      <div class="text-center mb-8 animate-fade-in">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-gold-500 to-gold-700 flex items-center justify-center">
+          <span class="text-3xl">✨</span>
+        </div>
+        <h2 class="font-display text-3xl font-bold gold-gradient mb-2">분석 완료</h2>
+        <p class="text-obsidian-400 text-sm">당신의 머니 타입이 분석되었습니다</p>
+      </div>
+      <div id="primaryTypes" class="mb-8"></div>
+      <div id="passiveTypes" class="mb-8"></div>
+      <div class="luxury-card rounded-2xl p-6 mb-8 animate-fade-in stagger-6">
+        <h3 class="text-gold-400 font-medium mb-4 flex items-center gap-2">
+          <span>📊</span> 전체 점수 분포
+        </h3>
+        <div id="scoreChart" class="space-y-3"></div>
+      </div>
+      <div class="bg-obsidian-800/50 border border-obsidian-700 rounded-xl p-4 mb-6 animate-fade-in stagger-7">
+        <p class="text-obsidian-300 text-xs leading-relaxed">
+          <span class="text-gold-400 font-medium">💡 결과 해석:</span> 
+          5회 이상 나온 타입은 현재 당신의 삶에서 큰 영향을 미치는 <span class="text-white">주된 머니 타입</span>입니다. 
+          4회 이하는 평소에는 드러나지 않지만 스트레스 상황에서 촉발될 수 있는 <span class="text-white">소극적 타입</span>입니다.
+        </p>
+      </div>
+      <button onclick="resetTest()" class="w-full py-4 rounded-xl border border-gold-500/30 text-gold-400 font-medium hover:bg-gold-500/10 transition-colors animate-fade-in stagger-8">
+        다시 테스트하기
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const MONEY_TYPES = {
+      1: { name: '순진형', emoji: '🌱', color: 'from-emerald-500 to-emerald-700',
+           keywords: ['안전 추구', '경제적 의존', '현실도피', '우유부단', '두려움'],
+           desc: '돈에 대해 무관심하거나 회피하는 경향이 있습니다. 경제적 결정을 타인에게 의존하고, 돈 문제를 직면하기보다 피하려 합니다.' },
+      2: { name: '피해자형', emoji: '🥀', color: 'from-rose-500 to-rose-700',
+           keywords: ['남 탓', '무력감', '과거 집착', '부정적 사고', '분개'],
+           desc: '경제적 상황에 대해 피해의식을 가지며, 과거의 상처에 얽매입니다. 자신의 경제적 문제를 외부 탓으로 돌리는 경향이 있습니다.' },
+      3: { name: '전사형', emoji: '⚔️', color: 'from-amber-500 to-amber-700',
+           keywords: ['목표지향', '경쟁적', '성공 추구', '의욕', '계산적'],
+           desc: '돈을 정복해야 할 대상으로 보며, 경제적 성공을 위해 전략적으로 행동합니다. 강한 추진력과 목표 의식을 가지고 있습니다.' },
+      4: { name: '희생자형', emoji: '🕊️', color: 'from-sky-500 to-sky-700',
+           keywords: ['자기희생', '남 돌봄', '수동적 공격', '인정', '고통'],
+           desc: '타인을 위해 자신의 경제적 필요를 희생합니다. 돌봄을 통해 가치를 느끼지만, 내면에 분개가 쌓일 수 있습니다.' },
+      5: { name: '무모형', emoji: '🎲', color: 'from-orange-500 to-orange-700',
+           keywords: ['충동적', '모험적', '낙천적', '절도 없음', '오늘 중심'],
+           desc: '즉각적 만족을 추구하며, 미래보다 현재의 즐거움을 우선시합니다. 돈에 대한 계획성이 부족할 수 있습니다.' },
+      6: { name: '예술가형', emoji: '🎨', color: 'from-violet-500 to-violet-700',
+           keywords: ['비물질적', '내적 동기', '예술적', '진리 추구', '고독'],
+           desc: '물질적 풍요보다 내면의 가치와 창조적 표현을 중시합니다. 돈을 영적 성장과 대립되는 것으로 볼 수 있습니다.' },
+      7: { name: '군주형', emoji: '👑', color: 'from-red-500 to-red-700',
+           keywords: ['지배적', '통제', '억압적', '엄격함', '물질적'],
+           desc: '돈을 권력과 통제의 수단으로 사용합니다. 타인에게 영향력을 행사하며, 돈으로 관계를 지배하려는 경향이 있습니다.' },
+      8: { name: '머니 머지션형', emoji: '✨', color: 'from-gold-500 to-gold-700',
+           keywords: ['균형 감각', '의식 각성', '관대함', '현재 중심', '지혜'],
+           desc: '돈과 건강한 관계를 맺으며, 균형 잡힌 시각으로 재정을 관리합니다. 물질과 정신의 조화를 이루는 이상적인 타입입니다.' }
+    };
+
+    const TRAITS = [
+      { text: '불안함', types: [1] },
+      { text: '남 탓을 잘함', types: [2] },
+      { text: '매우 감정적', types: [2] },
+      { text: '과거에 집착함', types: [2] },
+      { text: '경제적으로 무책임함', types: [2, 5] },
+      { text: '자신을 구해 줄 사람을 찾음', types: [2] },
+      { text: '남을 잘 믿음', types: [1, 8] },
+      { text: '무력감을 느낌', types: [1, 2] },
+      { text: '용서하지 못함', types: [2, 7] },
+      { text: '중독적인 성향', types: [2] },
+      { text: '자기희생적', types: [4] },
+      { text: '분개함', types: [2, 4] },
+      { text: '수동적 공격성', types: [4] },
+      { text: '인정이 많음', types: [4, 8] },
+      { text: '지혜로움', types: [3, 4, 8] },
+      { text: '침착하지 못함', types: [5] },
+      { text: '절도 없음', types: [5] },
+      { text: '두려워함', types: [1, 7] },
+      { text: '경제적으로 성공함', types: [3] },
+      { text: '충동적', types: [5] },
+      { text: '낙천적', types: [5, 8] },
+      { text: '지나치게 관대함', types: [5] },
+      { text: '현실을 바꿈', types: [8] },
+      { text: '오늘이 중요함', types: [5] },
+      { text: '부정적으로 생각함', types: [2] },
+      { text: '강인함', types: [3, 8] },
+      { text: '의욕이 넘침', types: [3] },
+      { text: '절도 있음', types: [3] },
+      { text: '목표지향적', types: [3] },
+      { text: '자신감', types: [3, 8] },
+      { text: '고독한 사람', types: [6] },
+      { text: '진리를 추구', types: [6] },
+      { text: '진실만 말함', types: [8] },
+      { text: '비물질적', types: [6] },
+      { text: '활기참', types: [8] },
+      { text: '남을 잘 구해 줌', types: [3] },
+      { text: '공격적', types: [7] },
+      { text: '관대함', types: [3, 8] },
+      { text: '애정 어림', types: [8] },
+      { text: '의식이 깨어 있음', types: [8] },
+      { text: '흐름에 맡김', types: [8] },
+      { text: '남을 잘 이용함', types: [4, 7] },
+      { text: '겉으로는 무사태평함', types: [1, 5] },
+      { text: '분별력이 있음', types: [3] },
+      { text: '지배적', types: [7] },
+      { text: '오랫동안 고통받음', types: [4] },
+      { text: '남을 잘 돌봄', types: [4] },
+      { text: '경제적 균형 감각', types: [8] },
+      { text: '수동적', types: [6] },
+      { text: '안전 추구형', types: [1] },
+      { text: '경제적 의존형', types: [1] },
+      { text: '감정과 신념을 억제함', types: [1] },
+      { text: '현실도피', types: [1] },
+      { text: '예술적', types: [6] },
+      { text: '경쟁적', types: [3] },
+      { text: '분노 폭발형', types: [7] },
+      { text: '계산적', types: [3] },
+      { text: '비판적이며 판단적', types: [4, 7] },
+      { text: '숨기는 경향', types: [4, 7] },
+      { text: '모험적', types: [5] },
+      { text: '현재 중심적인 삶', types: [8] },
+      { text: '내적으로 동기화됨', types: [6] },
+      { text: '현실에 아랑곳하지 않음', types: [6, 8] },
+      { text: '매우 물질적', types: [7] },
+      { text: '우유부단', types: [1] },
+      { text: '엄격함', types: [7] },
+      { text: '충실함', types: [3] },
+      { text: '정신적/영적', types: [6, 8] }
+    ];
+
+    let selectedTraits = new Set();
+
+    function startTest() {
+      document.getElementById('introScreen').classList.add('hidden');
+      document.getElementById('testScreen').classList.remove('hidden');
+      renderTraits();
+    }
+
+    function renderTraits() {
+      const container = document.getElementById('traitsList');
+      container.innerHTML = TRAITS.map((trait, index) => `
+        <label class="trait-item flex items-center gap-4 p-4 rounded-xl border border-obsidian-700 cursor-pointer" data-index="${index}">
+          <input type="checkbox" class="checkbox-luxury" onchange="toggleTrait(${index}, this.checked)">
+          <span class="text-obsidian-200 flex-1 text-base">${trait.text}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleTrait(index, checked) {
+      const item = document.querySelector(`[data-index="${index}"]`);
+      if (checked) {
+        selectedTraits.add(index);
+        item.classList.add('checked');
+      } else {
+        selectedTraits.delete(index);
+        item.classList.remove('checked');
+      }
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = selectedTraits.size;
+      const percent = (count / TRAITS.length) * 100;
+      document.getElementById('selectedCount').textContent = count;
+      document.getElementById('progressBar').style.width = percent + '%';
+      const resultBtn = document.getElementById('resultBtn');
+      const resultHint = document.getElementById('resultHint');
+      if (count >= 1) {
+        resultBtn.disabled = false;
+        resultHint.textContent = `${count}개 선택됨 · 결과 보기 가능`;
+        resultHint.classList.remove('text-obsidian-500');
+        resultHint.classList.add('text-gold-400/70');
+      } else {
+        resultBtn.disabled = true;
+        resultHint.textContent = '1개 이상 선택하면 결과를 볼 수 있습니다';
+        resultHint.classList.add('text-obsidian-500');
+        resultHint.classList.remove('text-gold-400/70');
+      }
+    }
+
+    function calculateResults() {
+      const scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+      selectedTraits.forEach(index => {
+        TRAITS[index].types.forEach(type => { scores[type]++; });
+      });
+      return scores;
+    }
+
+    function showResults() {
+      const scores = calculateResults();
+      document.getElementById('testScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      const sorted = Object.entries(scores).map(([type, score]) => ({ type: parseInt(type), score })).sort((a, b) => b.score - a.score);
+      const primary = sorted.filter(s => s.score >= 5);
+      const passive = sorted.filter(s => s.score >= 1 && s.score <= 4);
+      renderPrimaryTypes(primary);
+      renderPassiveTypes(passive);
+      renderScoreChart(sorted);
+      window.scrollTo(0, 0);
+    }
+
+    function renderPrimaryTypes(types) {
+      const container = document.getElementById('primaryTypes');
+      if (types.length === 0) {
+        container.innerHTML = `<div class="luxury-card rounded-2xl p-6 text-center animate-fade-in stagger-1"><p class="text-obsidian-400">5회 이상 선택된 주된 타입이 없습니다.</p><p class="text-obsidian-500 text-sm mt-2">아래 소극적 타입을 참고해주세요.</p></div>`;
+        return;
+      }
+      container.innerHTML = `
+        <h3 class="text-gold-400 font-semibold mb-4 flex items-center gap-2 animate-fade-in stagger-1">
+          <span>👑</span> 주된 머니 타입 <span class="text-xs text-obsidian-500 font-normal">(5회 이상)</span>
+        </h3>
+        <div class="space-y-4">
+          ${types.map((item, i) => {
+            const t = MONEY_TYPES[item.type];
+            return `
+              <div class="type-card primary rounded-2xl p-5 animate-fade-in stagger-${i + 2}">
+                <div class="flex items-start gap-4">
+                  <div class="w-14 h-14 rounded-xl bg-gradient-to-br ${t.color} flex items-center justify-center text-2xl flex-shrink-0">${t.emoji}</div>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                      <h4 class="text-xl font-bold text-white">${t.name}</h4>
+                      <span class="counter-badge">${item.score}회</span>
+                    </div>
+                    <p class="text-obsidian-300 text-sm mb-3 leading-relaxed">${t.desc}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${t.keywords.map(k => `<span class="px-2.5 py-1 rounded-full bg-gold-500/10 text-gold-400 text-xs font-medium">${k}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderPassiveTypes(types) {
+      const container = document.getElementById('passiveTypes');
+      if (types.length === 0) { container.innerHTML = ''; return; }
+      container.innerHTML = `
+        <h3 class="text-obsidian-400 font-semibold mb-4 flex items-center gap-2 animate-fade-in stagger-4">
+          <span>🌙</span> 소극적 머니 타입 <span class="text-xs text-obsidian-500 font-normal">(1~4회)</span>
+        </h3>
+        <div class="luxury-card rounded-2xl p-5 animate-fade-in stagger-5">
+          <p class="text-obsidian-500 text-xs mb-4 leading-relaxed">평소에는 잘 드러나지 않지만, 스트레스를 받거나 돈에 대한 불안/두려움을 느낄 때 촉발될 수 있는 타입입니다.</p>
+          <div class="grid grid-cols-2 gap-3">
+            ${types.map(item => {
+              const t = MONEY_TYPES[item.type];
+              return `<div class="flex items-center gap-3 p-3 rounded-xl bg-obsidian-800/50 border border-obsidian-700"><span class="text-xl">${t.emoji}</span><div class="flex-1 min-w-0"><p class="text-sm font-medium text-obsidian-200 truncate">${t.name}</p></div><span class="text-xs text-obsidian-500 font-medium">${item.score}회</span></div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderScoreChart(sorted) {
+      const container = document.getElementById('scoreChart');
+      const maxScore = Math.max(...sorted.map(s => s.score), 1);
+      container.innerHTML = sorted.map(item => {
+        const t = MONEY_TYPES[item.type];
+        const percent = (item.score / maxScore) * 100;
+        return `<div class="flex items-center gap-3"><span class="text-lg w-8">${t.emoji}</span><span class="text-obsidian-400 text-sm w-24 truncate">${t.name}</span><div class="flex-1 h-3 bg-obsidian-800 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r ${t.color}" style="width: ${percent}%"></div></div><span class="text-gold-400 text-sm font-bold w-8 text-right">${item.score}</span></div>`;
+      }).join('');
+    }
+
+    function resetTest() {
+      selectedTraits.clear();
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('introScreen').classList.remove('hidden');
+      document.querySelectorAll('.checkbox-luxury').forEach(cb => { cb.checked = false; });
+      document.querySelectorAll('.trait-item').forEach(item => { item.classList.remove('checked'); });
+      updateProgress();
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>
